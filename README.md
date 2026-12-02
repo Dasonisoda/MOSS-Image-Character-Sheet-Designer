@@ -1,19 +1,40 @@
-# MOSS-Image Character Sheet Designer v1.0.1
+# MOSS-Image Character Sheet Designer v2.0.0
 
-[日本語](README.ja.md) · [Download the workflow](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v1.0/MOSS-Image-Character-Sheet-Designer-v1.0.json) · [Releases](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases)
+[日本語](README.ja.md)
+
+## v2.0 downloads and setup
+
+[SnapRef workflow (JSON)](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.0/MOSS-SnapRef-Character-Sheet.json) · [Designer ZIP](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.0/MOSS-Image-Character-Sheet-Designer-v2.0.0.zip) · [Previous version v1.0.1](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/tag/v1.0.1) · [All versions](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases)
+
+Both workflows use the diffusion model, text encoder and VAE. For the new reference workflow, add the three **SnapRef** entries. For the original workflow, use the **Text or Image** LoRA. Paths are relative to ComfyUI.
+
+| Component / 種類 | Download | Destination / 配置先 |
+|---|---|---|
+| Diffusion model | [moss_image_sft_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/diffusion_models/moss_image_sft_int8_convrot.safetensors) | `models/diffusion_models/MOSS-Image/` |
+| Text encoder / CLIP | [qwen3.5_9b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_int8_convrot.safetensors) | `models/text_encoders/` |
+| VAE | [full_encoder_small_decoder.safetensors](https://huggingface.co/black-forest-labs/FLUX.2-small-decoder/resolve/main/full_encoder_small_decoder.safetensors) | `models/vae/` |
+| Text or Image · LoRA | [lora_latest.safetensors](https://huggingface.co/lodestones/MOSS-Image-SFT-8-steps-dmd/resolve/main/lora_latest.safetensors) | `models/loras/moss_image/` |
+| SnapRef · LoRA | [8-steps-dmd2-lora.safetensors](https://huggingface.co/lodestones/Kromoss/resolve/main/8-steps-dmd2-lora.safetensors) | `models/loras/moss_image/` |
+| SnapRef · Adapter | [snapref_moss_v1_pre1.safetensors](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-PRE1/resolve/main/snapref_moss_v1_pre1.safetensors) | `models/snapref_moss/` |
+| SnapRef · Custom node | [ComfyUI-SnapRef-Moss](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-PRE1/tree/main/comfyui/ComfyUI-SnapRef-Moss) | `custom_nodes/ComfyUI-SnapRef-Moss/` |
+
+Restart ComfyUI, reload the browser and open the JSON. On the main canvas select the adapter in **SnapRef Moss (Advanced) → adapter**. To try the reference alone, choose your image in **Load Image**, turn SnapRef on, turn the enhancer off and leave Character Profile empty.
 
 Create character reference sheets from a text description or an image described by the MOSS text encoder. Based on the [H3 Character Sheet Designer](https://github.com/ukr8b3g-cmyk/H3-Character-Sheet-Designer) and [Qwen-Image 2.1 Character Sheet Designer](https://github.com/ukr8b3g-cmyk/Qwen-Image-2.1-Character-Sheet-Designer), with illustrated view selection, part prompts, styles and Auto/Manual layouts for up to **13 views**.
 
-## Important: image input is converted to text before generation
+## Workflows in v2.0
 
-**This is a text-to-image workflow. Unlike the H3 and Qwen versions, an input image is not passed directly to MOSS as a visual reference for image generation.**
+**Generate with a visual reference.** Open the [SnapRef workflow](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.0/MOSS-SnapRef-Character-Sheet.json), choose a character image in Load Image, and use **SnapRef ON / OFF** to switch visual conditioning. Select up to 13 views in the Designer and run the workflow. The standard ComfyUI **Save Image** node writes the sheet as PNG.
 
-- **Text input:** enter a character and outfit description in Character Profile. This is the main input method.
-- **Image input:** enable `enable_prompt_enhancer`. The existing MOSS text encoder analyzes the image, and the resulting description becomes the input for a new generated sheet.
+1. In addition to the shared MOSS models above, place the entire [SnapRef Moss custom node folder](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-PRE1/tree/main/comfyui/ComfyUI-SnapRef-Moss) in `ComfyUI/custom_nodes/ComfyUI-SnapRef-Moss/`.
+2. Place the [MOSS PRE1 adapter](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-PRE1/blob/main/snapref_moss_v1_pre1.safetensors) in `ComfyUI/models/snapref_moss/` and restart ComfyUI.
+3. **SnapRef on, image-to-description off:** leave **Character Profile** empty to use the image alone. There is no trigger word. The Designer adds the selected views and layout. Enter an outfit only if you want to change it.
+4. **SnapRef off:** use Character Profile or enable image-to-description to specify the character. With both switches off and the profile blank, the workflow generates from the selected views and layout alone. In older saved workflows, clear any sample outfit from Character Profile.
+5. With both switches on, the Prompt Enhancer describes visible features from the same reference and supplies the appearance text instead of Character Profile. SnapRef also uses the pixels. For image-only conditioning, switch the enhancer off and clear Character Profile.
 
-**Input image → encoder analysis → text description → new MOSS text-to-image generation**
+Built-in view prompts describe visible surfaces and screen direction. To request a medical illustration, enter the terminology in your own prompt. With both reference and appearance text disabled, each view can depict a different person.
 
-Image input therefore does not preserve the original pixels or guarantee the same character. Facial features, garments, colors, accessories, lettering and unseen sides may change. It is not direct image editing or reference-image conditioning. Both input methods are included in the **single workflow** linked above; you do not need to choose between several templates.
+**Generate from a description.** The [original workflow](examples/MOSS-Image%20Character%20Sheet%20Designer%20-%20Text%20or%20Image.json) accepts an appearance prompt or uses the MOSS encoder to describe an image. It works without installing SnapRef.
 
 Describe **one character and their appearance only**. Include face, hair, proportions, clothing and accessories; leave backgrounds, scenery, unrelated objects and additional people out of Character Profile.
 
@@ -25,31 +46,23 @@ The **Prompts** tab after Settings lets you edit the MOSS base instruction for e
 
 Edits are saved per node with the workflow, restored on reload, and preserved after encoder feature analysis in both Layout JSON and Caption output. **Part prompts** adds appearance details; **Prompts** replaces a view's base instruction. The settings preview does not show the connected input or the final encoder-processed runtime prompt.
 
-Existing workflows, node identifiers, display names (including **v1.0**), sockets, model selections and sampler settings are unchanged. Old workflows use the original defaults until edited. The package is **1.0.1**; the internal prompt compiler remains **moss-sheet-1.4.1**, a separate identifier. See [CHANGELOG](CHANGELOG.md).
+Existing workflows, node identifiers, display names (including **v1.0**), sockets, model selections and sampler settings are unchanged. Old workflows use the original defaults until edited. That release was **1.0.1**; the internal prompt compiler remains **moss-sheet-1.4.1**, a separate identifier. See [CHANGELOG](CHANGELOG.md).
 
 ## Installation
 
 1. Use a recent [ComfyUI](https://github.com/Comfy-Org/ComfyUI) with MOSS-Image and native subgraph support. Tested: ComfyUI 0.43.0 / frontend 1.57.4.
 2. Extract the release ZIP or clone this repository into `ComfyUI/custom_nodes/MOSS-Image-Character-Sheet-Designer`.
-3. Install the four model files below. No additional Python packages are needed beyond the ComfyUI environment.
+3. Install the files for your workflow from the table at the top. No additional Python packages are needed beyond the ComfyUI environment.
 4. Restart ComfyUI normally and reload the browser.
 5. Open [MOSS-Image Character Sheet Designer - Text or Image.json](examples/MOSS-Image%20Character%20Sheet%20Designer%20-%20Text%20or%20Image.json).
 
-Find **MOSS-Image Character Sheet Designer v1.0** under `MOSS-Image/Character Sheet`. Other template nodes, including Generate Text, Switch and Seed, are ComfyUI core nodes. Update ComfyUI if they are missing.
+Find **MOSS-Image Character Sheet Designer v2.0** under `MOSS-Image/Character Sheet`. Generate Text, Switch and Seed are ComfyUI core nodes. Update ComfyUI if they are missing.
 
 ## Required models
 
 Paths are relative to ComfyUI. The template uses these filenames and subfolders; adjust loader selections if your installation differs. Weights are not included or downloaded automatically.
 
-| Component / 種類 | Download | Destination / 配置先 |
-|---|---|---|
-| Diffusion model | [moss_image_sft_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/diffusion_models/moss_image_sft_int8_convrot.safetensors) | `models/diffusion_models/MOSS-Image/` |
-| Text encoder / CLIP | [qwen3.5_9b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_int8_convrot.safetensors) | `models/text_encoders/` |
-| VAE | [full_encoder_small_decoder.safetensors](https://huggingface.co/black-forest-labs/FLUX.2-small-decoder/resolve/main/full_encoder_small_decoder.safetensors) | `models/vae/` |
-| 8-step LoRA | [lora_latest.safetensors](https://huggingface.co/lodestones/MOSS-Image-SFT-8-steps-dmd/resolve/main/lora_latest.safetensors) | `models/loras/moss_image/` |
-
-
-Load CLIP type must be **`moss_image`**. The tested encoder supplies vision for Generate Text, so the template needs no separate CLIP Vision loader. LoRA strength **0.7** follows the [author's recommendation](https://huggingface.co/lodestones/MOSS-Image-SFT-8-steps-dmd). See [OpenMOSS](https://github.com/OpenMOSS/MOSS-Image) and the [Comfy-Org model collection](https://huggingface.co/Comfy-Org/MOSS-Image).
+Load CLIP type must be **`moss_image`**. The tested encoder supplies vision for Generate Text, so the template needs no separate CLIP Vision loader. Both example workflows start at LoRA strength **0.8**. See [OpenMOSS](https://github.com/OpenMOSS/MOSS-Image) and the [Comfy-Org model collection](https://huggingface.co/Comfy-Org/MOSS-Image).
 
 ## Text or image workflow
 
@@ -83,7 +96,7 @@ UI language follows ComfyUI. State is saved per node and restored with the workf
 
 | Socket | Type | Meaning |
 |---|---|---|
-| `prompt` input | STRING, required | External subject/outfit description; no duplicate internal text box |
+| `prompt` input | STRING, optional | External subject/outfit description; no duplicate internal text box |
 | `state_json` | Saved widget | View/layout/style settings managed by the UI |
 | `prompt` output | STRING | Single-view caption or MOSS Layout JSON |
 | `width`, `height` outputs | INT | Dimensions for EmptyFlux2LatentImage |
@@ -103,9 +116,7 @@ Image captioning and part analysis are separate operations; complex image-based 
 - Exact profiles, three-quarter views, head counts and all-13 layouts can still vary. Use 4 MP or fewer views when dense layouts lose detail.
 - Garment extraction improved across tested subjects and seeds, but body/neck fragments, shape errors or changed clothing can remain. There is no Worn mode.
 - Image descriptions lose information; unseen sides are inferred and lettering can change. This workflow does not perform direct image edits.
-- `E_PROMPT_EMPTY`: connect a nonempty STRING, or select an image and enable the image branch.
-- `E_ANALYSIS_ENCODER`: connect directly to one MOSS CLIPTextEncode and check the CLIP type.
-- Invalid feature JSON fails explicitly without hidden corrective retries. Inspect the input and retry.
+- If automatic feature extraction returns unusable JSON, the Designer keeps the original description and view instructions and reports the skipped extraction.
 - Missing models/nodes: check paths above and update ComfyUI. Load Image's default filename is a placeholder; select your own image.
 - Old saved character/outfit fields are retained for compatibility, but the connected prompt is authoritative. Legacy `clothing_mode` is removed during normalization. Move old negative-output connections to a separate encoder; connected links are not silently deleted.
 

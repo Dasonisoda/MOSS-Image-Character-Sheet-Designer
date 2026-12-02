@@ -12,8 +12,31 @@ from moss_image_character_sheet.state import parse_state, compact, StateError
 from moss_image_character_sheet.compiler import preview
 from moss_image_character_sheet.layout import compute_layout
 from moss_image_character_sheet.features import needs_analysis, parse_features, apply_features
+from moss_image_character_sheet.panel_conditioning import MOSSImageSheetPanelConditioning
 
 class CompilerTests(unittest.TestCase):
+    def test_dense_sheet_regions_keep_the_selected_cells_and_user_prompts(self):
+        state=copy.deepcopy(DEFAULT)
+        state.update(views=list(VIEWS), view_prompts={'face_left':'LEFT_OVERRIDE', 'clothing_front':'GARMENT_OVERRIDE'})
+        state['character']['identity']='A robot wearing a jacket.'
+        features=dict(subject='robot',head='metal head',outfit='jacket',hands='metal hands',feet='boots',shared='')
+        result=apply_features(preview(compact(state)),state,features)
+        clip=types.SimpleNamespace(tokenize=lambda text:text, encode_from_tokens_scheduled=lambda text:[text])
+        helpers=types.SimpleNamespace(conditioning_set_values=lambda cond,settings:[(cond[0],settings['area'])])
+        base=['global']
+        node=MOSSImageSheetPanelConditioning()
+        with patch.dict(sys.modules,{'node_helpers':helpers}):
+            (combined,)=node.encode(base,clip,(result,features))
+            self.assertEqual(combined[:1],base)
+            self.assertEqual(len(combined),7)
+            self.assertIn('LEFT_OVERRIDE',combined[1][0])
+            self.assertIn('GARMENT_OVERRIDE',combined[3][0])
+            self.assertNotIn('GARMENT_OVERRIDE',combined[4][0])
+            self.assertLess(combined[3][1][-1],combined[4][1][-1])
+            state['views']=['body_front','body_left','body_back']
+            (same,)=node.encode(base,clip,(preview(compact(state)),{}))
+            self.assertIs(same,base)
+
     def test_empty_outfit_preserves_explicit_garment_details_and_shape(self):
         features=dict(subject='robot',head='metal head',outfit='',hands='',feet='',shared='')
         for views in (['body_front','clothing_front','clothing_back'],['clothing_front','clothing_back']):
@@ -121,24 +144,76 @@ class CompilerTests(unittest.TestCase):
         self.assertNotEqual(result['prompt'],original['prompt'])
         self.assertNotIn('RED_HEAD',original['prompt'])
 
+    def test_hand_foot_pair_uses_local_features_and_keeps_user_instructions(self):
+        state=copy.deepcopy(DEFAULT)
+        state['views']=['hands','feet']
+        state['character']['identity']='A bear playing a guitar.'
+        state['part_prompts']={'hands':'WRIST_MARK'}
+        state['view_prompts']={'feet':'SHOW_SOLES'}
+        features=dict(subject='bear',head='',outfit='',hands='FURRY_PAWS',feet='REAR_PAWS',shared='')
+        self.assertTrue(needs_analysis(state))
+        result=apply_features(preview(compact(state)),state,features)
+        self.assertNotIn('guitar',result['prompt'])
+        hands,feet=result['layout_draft']['items']
+        self.assertIn('FURRY_PAWS',hands['caption'])
+        self.assertIn('WRIST_MARK',hands['caption'])
+        self.assertIn('SHOW_SOLES',feet['caption'])
+        with patch.dict(sys.modules, {'nodes':types.SimpleNamespace(MAX_RESOLUTION=16384)}):
+            from moss_image_character_sheet.node import MOSSImageCharacterSheetDesigner
+        plain=MOSSImageCharacterSheetDesigner().compile(compact(state),state['character']['identity'])
+        self.assertIn('guitar',plain['result'][0])
+
+    def test_automatic_detail_designs_reach_full_figure_and_matching_detail(self):
+        state=copy.deepcopy(DEFAULT)
+        state.update(views=list(VIEWS))
+        state['character']['identity']='A pilot.'
+        features=dict(subject='pilot',head='',outfit='suit',hands='MATCHING_GLOVES',feet='MATCHING_BOOTS',shared='')
+        result=apply_features(preview(compact(state)),state,features)
+        captions={v:i['caption'] for v,i in zip(VIEWS,result['layout_draft']['items'])}
+        for v in ('body_front','body_left','body_back','feet'):
+            self.assertIn('MATCHING_BOOTS',captions[v])
+        for v in ('body_front','body_left','body_back','hands'):
+            self.assertIn('MATCHING_GLOVES',captions[v])
+        state['part_prompts']={'footwear':'USER_BOOTS'}
+        result=apply_features(preview(compact(state)),state,features)
+        front=result['layout_draft']['items'][VIEWS.index('body_front')]['caption']
+        self.assertIn('USER_BOOTS',front)
+        self.assertNotIn('MATCHING_BOOTS',front)
+
     def test_invalid_model_json_is_rejected_without_silent_fallback(self):
         valid=dict(subject='',head='',outfit='',hands='',feet='',shared='')
         for raw in ('not JSON',compact(dict(valid,unknown='')),compact(dict(valid,head=None)),compact(dict(valid,head='x'*1501))):
             with self.assertRaises(StateError):parse_features(raw)
 
-    def test_node_reports_missing_prompt_and_accepts_entered_prompt(self):
+    def test_unusable_generated_features_keep_original_prompt_and_layout(self):
+        with patch.dict(sys.modules, {'nodes':types.SimpleNamespace(MAX_RESOLUTION=16384)}):
+            from moss_image_character_sheet.node import MOSSComposeScopedSheet
+        state=copy.deepcopy(DEFAULT);state['character']['identity']='A pilot in red.'
+        raw=compact(state)
+        result=MOSSComposeScopedSheet().compile(raw,'not JSON')
+        self.assertIn('appearance_analysis_skipped',result['ui']['moss_sheet_status'][0]['warning_codes'])
+        self.assertEqual(result['result'][0],preview(raw)['prompt'])
+
+    def test_optional_prompt_with_all_presets_and_entered_prompt(self):
         with patch.dict(sys.modules, {'nodes':types.SimpleNamespace(MAX_RESOLUTION=16384)}):
             from moss_image_character_sheet.node import MOSSImageCharacterSheetDesigner as Node
         raw=compact(DEFAULT)
         self.assertIs(Node.VALIDATE_INPUTS(raw),True)
-        self.assertIn('E_PROMPT_EMPTY',Node.VALIDATE_INPUTS(raw,''))
-        self.assertTrue(Node.INPUT_TYPES()['required']['prompt'][1]['forceInput'])
-        with self.assertRaises(StateError):Node().compile(raw,'')
+        self.assertTrue(Node.INPUT_TYPES()['optional']['prompt'][1]['forceInput'])
+        for views in CONTRACT['presets'].values():
+            state=copy.deepcopy(DEFAULT);state['views']=views
+            raw=compact(state)
+            for blank in (None,'','  '):
+                self.assertIs(Node.VALIDATE_INPUTS(raw,blank),True)
+                result=Node().compile(raw,blank)['result']
+                self.assertTrue(result[0])
+                self.assertEqual(result[3][0]['blocking_errors'],[])
         state=copy.deepcopy(DEFAULT)
         state['character']['identity']='An adult woman wearing a navy jacket.'
         raw=compact(state)
         self.assertIs(Node.VALIDATE_INPUTS(raw),True)
-        prompt,width,height=Node().compile(compact(DEFAULT),state['character']['identity'])['result']
+        prompt,width,height,plan=Node().compile(compact(DEFAULT),state['character']['identity'])['result']
+        self.assertEqual(plan[0]['layout_plan']['canvas'],[width,height])
         self.assertIn(state['character']['identity'],prompt)
         self.assertGreater(width,0)
         self.assertGreater(height,0)
@@ -205,6 +280,21 @@ class CompilerTests(unittest.TestCase):
                 self.assertNotIn('clothing_mode',r['canonical_state']['appearance'])
                 self.assertNotIn('outfit worn by',r['prompt'])
                 self.assertNotIn('son goku',r['prompt'].lower())
+    def test_default_views_describe_the_visible_surface(self):
+        import re
+        forbidden=re.compile(r'\b(?:anatom\w*|skelet\w*|skull|dissect\w*|cutaway|cross[- ]section|x[- ]ray)\b',re.I)
+        state=copy.deepcopy(DEFAULT)
+        for style in CONTRACT['styles']:
+            state['style']=style
+            for views in [[v] for v in VIEWS]+list(CONTRACT['presets'].values())+[VIEWS]:
+                state['views']=views
+                for fmt in ('layout_json','caption'):
+                    state['prompt_format']=fmt
+                    result=preview(compact(state))
+                    self.assertIsNone(forbidden.search(result['prompt']),(style,views,fmt))
+        state['character']['identity']='Requested anatomical drawing.'
+        self.assertIn(state['character']['identity'],preview(compact(state))['prompt'])
+
     def test_prompt_fixtures(self):
         for name in ('five_view','single_view'):
             with self.subTest(name=name):
@@ -241,7 +331,7 @@ class CompilerTests(unittest.TestCase):
         s=copy.deepcopy(DEFAULT)
         s['character']['identity']='日本語\n"😀"'
         self.assertEqual(parse_state(compact(s)),s)
-        self.assertFalse(preview(compact(DEFAULT))['ready'])
+        self.assertTrue(preview(compact(DEFAULT))['ready'])
         s['character']['identity']='😀'*1001
         with self.assertRaises(StateError):parse_state(compact(s))
 

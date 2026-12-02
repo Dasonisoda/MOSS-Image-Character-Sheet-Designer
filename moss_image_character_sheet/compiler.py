@@ -70,7 +70,8 @@ def compile_state(state, layout):
     composition = composition_caption(layout, concise)
     if composition:
         sentences.append(composition)
-    sentences.append(('Design reference: ' if concise else summary['identity_prefix'])+state['character']['identity'])
+    if nonblank(state['character']['identity']):
+        sentences.append(('Design reference: ' if concise else summary['identity_prefix'])+state['character']['identity'])
     if nonblank(state['character']['outfit']):
         sentences.append(summary['outfit_prefix']+state['character']['outfit'])
     if C['styles'][state['style']]:
@@ -116,10 +117,9 @@ def preview(raw, runtime_max_resolution=16384):
     state = parse_state(raw,runtime_max_resolution)
     layout = compute_layout(state,runtime_max_resolution)
     w,h = layout['canvas']
-    ready = nonblank(state['character']['identity'])
-    compiled = compile_state(state,layout) if ready else dict(prompt=None,negative_prompt=state['negative_prompt'],resolved_format=('caption' if len(state['views'])==1 else 'layout_json') if state['prompt_format']=='auto' else state['prompt_format'])
+    compiled = compile_state(state,layout)
     warnings=[]
     for condition,code in [(layout['density_score']<1,'dense_layout'),(len(state['views'])>=8,'many_views'),(state['size']['mode']=='manual' and w*h>4000000,'high_resolution'),(state['size']['mode']=='manual' and not .45<=w/h<=2.5,'extreme_aspect_ratio')]:
         if condition:
             warnings.append(dict(code=code,path='size',details=''))
-    return dict(default_view_prompts=default_view_prompts(state),schema_version=1,compiler_revision=REVISION,input_hash=state_hash(state),canonical_state=state,ready=ready,width=w,height=h,layout_plan=layout,**compiled,warnings=warnings,blocking_errors=[] if ready else [dict(code='E_IDENTITY_EMPTY',path='character.identity',details='')],token_status='not_measured')
+    return dict(default_view_prompts=default_view_prompts(state),schema_version=1,compiler_revision=REVISION,input_hash=state_hash(state),canonical_state=state,ready=True,width=w,height=h,layout_plan=layout,**compiled,warnings=warnings,blocking_errors=[],token_status='not_measured')

@@ -1,8 +1,8 @@
 from nodes import MAX_RESOLUTION
 from .catalog import DEFAULT, REVISION
 from .compiler import preview
-from .state import compact, StateError, fail, parse_state, validate_prompt
-from .features import INSTRUCTION, needs_analysis, parse_features, apply_features
+from .state import compact, StateError, parse_state, validate_prompt
+from .features import analysis_instruction, needs_analysis, parse_features, apply_features
 
 def encoder_link(execution_graph, node_id):
     links = set()
@@ -15,24 +15,24 @@ def encoder_link(execution_graph, node_id):
                 if isinstance(clip,list) and len(clip)==2:
                     links.add(tuple(clip))
     if len(links)!=1:
-        fail('E_ANALYSIS_ENCODER', 'prompt', 'Connect this prompt output directly to one MOSS CLIPTextEncode encoder. / prompt出力をMOSSのCLIPTextEncodeへ直接接続してください。')
+        return None
     return list(links.pop())
 
-def output(result):
+def output(result, features=None):
     status={k:result[k] for k in ('compiler_revision','input_hash','width','height','resolved_format')}
     status['warning_codes'] = [warning['code'] for warning in result['warnings']]
-    return {'ui':{'moss_sheet_status':[status]},'result':(result['prompt'],result['width'],result['height'])}
+    return {'ui':{'moss_sheet_status':[status]},'result':(result['prompt'],result['width'],result['height'],(result, features or {}))}
 
 class MOSSImageCharacterSheetDesigner:
     CATEGORY='MOSS-Image/Character Sheet'
     FUNCTION='compile'
-    RETURN_TYPES=('STRING','INT','INT')
-    RETURN_NAMES=('prompt','width','height')
-    DESCRIPTION='v1.0. Choose illustrated views and describe the character. Connect prompt to positive CLIPTextEncode and width/height to EmptyFlux2LatentImage. Edit the negative prompt in a separate CLIPTextEncode.'
+    RETURN_TYPES=('STRING','INT','INT','MOSS_SHEET_PLAN')
+    RETURN_NAMES=('prompt','width','height','sheet_plan')
+    DESCRIPTION='v2.0. Choose illustrated views and describe the character. Connect prompt to positive CLIPTextEncode and width/height to EmptyFlux2LatentImage. Edit the negative prompt in a separate CLIPTextEncode.'
 
     @classmethod
     def INPUT_TYPES(cls):
-        return {'required':{'prompt':('STRING',{'forceInput':True}),'state_json':('STRING',{'default':compact(DEFAULT),'multiline':True,'dynamicPrompts':False})},'hidden':{'execution_graph':'DYNPROMPT','node_id':'UNIQUE_ID'}}
+        return {'required':{'state_json':('STRING',{'default':compact(DEFAULT),'multiline':True,'dynamicPrompts':False})},'optional':{'prompt':('STRING',{'forceInput':True})},'hidden':{'execution_graph':'DYNPROMPT','node_id':'UNIQUE_ID'}}
 
     @classmethod
     def IS_CHANGED(cls, state_json, **kwargs):
@@ -50,18 +50,18 @@ class MOSSImageCharacterSheetDesigner:
         except StateError as error:
             return str(error)
 
-    def compile(self,state_json,prompt,execution_graph=None,node_id=None):
-        validate_prompt(prompt)
+    def compile(self,state_json,prompt=None,execution_graph=None,node_id=None):
+        prompt=validate_prompt(prompt)
         state=parse_state(state_json,MAX_RESOLUTION)
         state['character']={'identity':prompt,'outfit':''}
-        if needs_analysis(state):
+        clip = encoder_link(execution_graph, node_id) if prompt and needs_analysis(state) else None
+        if clip is not None:
             from comfy_execution.graph_utils import GraphBuilder
-            clip = encoder_link(execution_graph, node_id)
             graph = GraphBuilder()
-            analysis = graph.node('TextGenerate',clip=clip,prompt=INSTRUCTION+prompt,max_length=512,sampling_mode='off',thinking=False,mtp='off',use_default_template=True)
+            analysis = graph.node('TextGenerate',clip=clip,prompt=analysis_instruction(state)+prompt,max_length=512,sampling_mode='off',thinking=False,mtp='off',use_default_template=True)
             composed = graph.node('_MOSSComposeScopedSheet',state_json=compact(state),features_json=analysis.out(0))
             composed.set_override_display_id(node_id)
-            return {'result':tuple(composed.out(i) for i in range(3)),'expand':graph.finalize()}
+            return {'result':tuple(composed.out(i) for i in range(len(self.RETURN_TYPES))),'expand':graph.finalize()}
         result=preview(compact(state),MAX_RESOLUTION)
         return output(result)
 
@@ -69,7 +69,7 @@ class MOSSComposeScopedSheet:
     CATEGORY='_internal/MOSS-Image'
     DEPRECATED=True
     FUNCTION='compile'
-    RETURN_TYPES=('STRING','INT','INT')
+    RETURN_TYPES=MOSSImageCharacterSheetDesigner.RETURN_TYPES
 
     @classmethod
     def INPUT_TYPES(cls):
@@ -78,4 +78,9 @@ class MOSSComposeScopedSheet:
     def compile(self,state_json,features_json):
         state=parse_state(state_json,MAX_RESOLUTION)
         result=preview(compact(state),MAX_RESOLUTION)
-        return output(apply_features(result,state,parse_features(features_json)))
+        try:
+            features=parse_features(features_json)
+        except StateError as error:
+            result['warnings'].append(dict(code='appearance_analysis_skipped', path='appearance_analysis', details=str(error)))
+            return output(result)
+        return output(apply_features(result,state,features),features)

@@ -7,7 +7,7 @@ export const STYLE_IDS = ['none', 'anime', 'photo', 'realistic_painting', 'semi_
 const EN = {
   intro: 'Choose the views for your character sheet', selected: 'selected',
   face_front: 'Portrait', face_left: 'Left portrait', body_front: 'Front', body_left: 'Left side', body_back: 'Back', hands: 'Hands', feet: 'Footwear',
-  face_front_tip: 'Front-facing face to chest', face_left_tip: 'Head to chest, camera facing the subject’s anatomical left side', body_front_tip: 'Full body, head to soles', body_left_tip: "Camera looks directly at the subject’s anatomical left side", body_back_tip: 'Direct rear view, full body', hands_tip: 'Both hands; retain gloves from the reference', feet_tip: 'Separate close-up of both feet in described footwear; visible boot shafts retained',
+  face_front_tip: 'Front-facing face to chest', face_left_tip: 'Head to chest, camera facing the subject’s left side', body_front_tip: 'Full body, head to soles', body_left_tip: "Camera looks directly at the subject’s left side", body_back_tip: 'Direct rear view, full body', hands_tip: 'Both hands; retain gloves from the reference', feet_tip: 'Separate close-up of both feet in described footwear; visible boot shafts retained',
   preset: 'Preset', five: 'Standard · 5 views', basic: 'Basic · 4 views', detail: 'Detail · 7 views', turnaround: 'Turnaround · 3', single: 'Single view', custom: 'Custom',
   auto: 'Auto', manual: 'Manual', size: 'Output size', bodyHeight: 'Panel height', width: 'Width', height: 'Height', returnAuto: 'Back to Auto', updating: 'Updating dimensions…',
   customHeight: 'Custom panel height', customHeightChoice: 'Custom…',
@@ -35,7 +35,7 @@ const EN = {
 const JA = {
   intro: 'キャラクターシートに使うビューを選択', selected: '選択中',
   face_front: '顔・胸', face_left: '横顔・左', body_front: '全身正面', body_left: '左側面', body_back: '全身背面', hands: '両手', feet: '足・履物',
-  face_front_tip: '正面の顔から胸まで', face_left_tip: '人物の解剖学的左側から見た横顔。髪全体から胸まで', body_front_tip: '頭頂から靴底までの全身正面', body_left_tip: 'カメラが人物の解剖学的左側を正面から見る', body_back_tip: '真後ろから見た全身', hands_tip: '左右の手。参照にある手袋を保持', feet_tip: '両足の独立した拡大図。説明した履物と見えているブーツの筒を保持',
+  face_front_tip: '正面の顔から胸まで', face_left_tip: '人物の左側から見た横顔。髪全体から胸まで', body_front_tip: '頭頂から靴底までの全身正面', body_left_tip: 'カメラが人物の左側を正面から見る', body_back_tip: '真後ろから見た全身', hands_tip: '左右の手。参照にある手袋を保持', feet_tip: '両足の独立した拡大図。説明した履物と見えているブーツの筒を保持',
   preset: 'プリセット', five: '標準5ビュー', basic: '基本4面', detail: '7面・ディテール', turnaround: '三面図のみ', single: '1カット', custom: 'カスタム',
   auto: 'Auto', manual: 'Manual', size: '出力サイズ', bodyHeight: '基準高', width: '幅', height: '高さ', returnAuto: 'Autoに戻す', updating: '寸法更新中…',
   customHeight: '基準高を手入力', customHeightChoice: '手入力…',
@@ -68,9 +68,9 @@ Object.assign(EN, {
   garmentTip: 'Garments only, laid flat without a person',
   face_right: 'Right portrait', face_3q_left: 'Left 3/4', face_3q_right: 'Right 3/4', face_back: 'Rear portrait',
   clothing_front: 'Clothing front', clothing_back: 'Clothing back',
-  face_right_tip: 'Strict anatomical-right profile, head through chest',
-  face_3q_left_tip: 'Front-left three-quarter bust, anatomical-left side',
-  face_3q_right_tip: 'Front-right three-quarter bust, anatomical-right side',
+  face_right_tip: 'Strict right profile, head through chest',
+  face_3q_left_tip: 'Front-left three-quarter bust, left side',
+  face_3q_right_tip: 'Front-right three-quarter bust, right side',
   face_back_tip: 'Head through chest directly from behind, no visible face',
   clothing_front_tip: 'Front of the outfit, laid flat without a person',
   clothing_back_tip: 'Back of the outfit, laid flat without a person',
@@ -91,7 +91,7 @@ Object.assign(JA, {
   garmentTip: '衣服のみを平置き。人物を含めない',
   face_right: '横顔・右', face_3q_left: '左斜め', face_3q_right: '右斜め', face_back: '頭部背面',
   clothing_front: '衣装正面', clothing_back: '衣装背面',
-  face_right_tip: '人物の解剖学的右側から見た横顔。髪全体から胸まで',
+  face_right_tip: '人物の右側から見た横顔。髪全体から胸まで',
   face_3q_left_tip: '人物の左側から45度の斜め正面。頭から胸まで',
   face_3q_right_tip: '人物の右側から45度の斜め正面。頭から胸まで',
   face_back_tip: '真後ろの頭から胸まで。顔を見せない',
@@ -108,7 +108,7 @@ Object.assign(JA, {
 });
 Object.assign(EN, {
   startHelp:'1 Describe your character → 2 Select illustrated views → 3 Connect prompt and dimensions to the MOSS workflow.',
-  identity:'Prompt input (required)',outfit:'Outfit (shared by all views)',identityPlaceholder:'Name or trigger tags, age, hair, face, build, distinguishing features…',outfitPlaceholder:'Clothes, colors, materials, accessories…',
+  identity:'Prompt input (optional)',outfit:'Outfit (shared by all views)',identityPlaceholder:'Name or trigger tags, age, hair, face, build, distinguishing features…',outfitPlaceholder:'Clothes, colors, materials, accessories…',
   identityRequired:'Enter the character, outfit and distinguishing features in Prompt input above.',pixelBudget:'Pixel budget',composition:'Finish text composition before saving or queueing.',external:'External state input connected. Local editing is disabled.',lastTokens:'Tokens at last execution',seven:'7 views · hands and feet',
   bodyHeight:'Panel height',autoHint:'Auto fits the selected views within the pixel budget. The actual height may be smaller.',manualHint:'Manual keeps your chosen width and height. View changes only rearrange the sheet.',
   partHint:'Optional: add details only for the selected body part. Connect the character and outfit description to the prompt input socket.',partPlaceholder:'For example: a silver hairpin on the left side; a blue emblem on the back of the jacket.',
@@ -116,7 +116,7 @@ Object.assign(EN, {
 });
 Object.assign(JA, {
   startHelp:'① 人物を入力 → ② イラストのカードで向きを選択 → ③ prompt・幅・高さを生成ノードへ接続',
-  identity:'プロンプトの入力（必須）',outfit:'衣装の補足（任意）',identityPlaceholder:'人物名・トリガータグ、髪・顔・体格、衣装・色・小物、特徴など',outfitPlaceholder:'服の種類・色・素材・アクセサリーなど。「プロンプトの入力」に含めても構いません。',
+  identity:'プロンプトの入力（任意）',outfit:'衣装の補足（任意）',identityPlaceholder:'人物名・トリガータグ、髪・顔・体格、衣装・色・小物、特徴など',outfitPlaceholder:'服の種類・色・素材・アクセサリーなど。「プロンプトの入力」に含めても構いません。',
   identityRequired:'「プロンプトの入力」に人物・衣装・特徴を入力してください。',pixelBudget:'Autoの画素予算',composition:'日本語変換を確定してから保存・実行してください。',external:'外部state入力を使用中です。ローカル編集は無効です。',lastTokens:'前回実行時のトークン数',seven:'7面・手足を追加',
   bodyHeight:'基準高',autoHint:'Autoは画素予算に収めて配置します。実効高は希望値より小さくなる場合があります。',manualHint:'指定した幅・高さを維持します。ビューを変えると、その画像サイズ内で配置を調整します。',
   partHint:'必要な部位だけ補足します。人物全体と衣装の説明はprompt入力ソケットへ接続してください。空欄の部位には補足しません。',partPlaceholder:'例：左側に銀色の髪留め／ジャケットの背中に青い紋章',
@@ -124,11 +124,11 @@ Object.assign(JA, {
 });
 export const translations = {en: EN, ja: JA};
 const multiTips = {
-  en: {face_left: 'Anatomical-left strict profile; nose toward the RIGHT image edge',
-    face_right: 'Anatomical-right strict profile; nose toward the LEFT image edge',
-    face_3q_left: 'Anatomical-left 45-degree view; nose toward the RIGHT image edge',
-    face_3q_right: 'Anatomical-right 45-degree view; nose toward the LEFT image edge',
-    body_left: 'Anatomical-left full-body profile; nose and toes toward the RIGHT image edge'},
+  en: {face_left: 'Left strict profile; nose toward the RIGHT image edge',
+    face_right: 'Right strict profile; nose toward the LEFT image edge',
+    face_3q_left: 'Left 45-degree view; nose toward the RIGHT image edge',
+    face_3q_right: 'Right 45-degree view; nose toward the LEFT image edge',
+    body_left: 'Left full-body profile; nose and toes toward the RIGHT image edge'},
   ja: {face_left: '人物の左側から見る。厳密な横顔で鼻は画面の右へ',
     face_right: '人物の右側から見る。厳密な横顔で鼻は画面の左へ',
     face_3q_left: '人物の左側から45度。鼻は画面の右へ',
@@ -171,7 +171,7 @@ export function createDesignerUI({controller, locale = 'ja', compatibilityWarnin
   const partDrafts = new Map(); let selectedPart = PART_IDS[0], activeTab = 'layout';
   const drafts = new Map(); let customHeight = false; let localError = null, lastRaw = Symbol(), lastPreviewKey = null; let external = false, token = null, partComposing = false;
   const header = element('div', 'moss-intro'), intro = element('span'), count = element('span', 'moss-count'); header.append(intro, count);
-  const version = element('span', 'moss-node-version', 'v1.0'); header.prepend(version);
+  const version = element('span', 'moss-node-version', 'v2.0'); header.prepend(version);
   const cards = element('div', 'moss-cards'), cardMap = new Map();
   const headRow = element('div', 'moss-card-row moss-head-row'), bodyRow = element('div', 'moss-card-row moss-body-row');
   if (multiReference) cards.append(headRow, bodyRow);

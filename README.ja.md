@@ -1,19 +1,40 @@
-# MOSS-Image Character Sheet Designer v1.0.1
+# MOSS-Image Character Sheet Designer v2.0.0
 
-[English](README.md) · [ワークフローをダウンロード](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v1.0/MOSS-Image-Character-Sheet-Designer-v1.0.json) · [リリース](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases)
+[English](README.md)
+
+## v2.0 の導入とダウンロード
+
+[SnapRefワークフロー（JSON）](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.0/MOSS-SnapRef-Character-Sheet.json) · [本体ZIP](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.0/MOSS-Image-Character-Sheet-Designer-v2.0.0.zip) · [旧版 v1.0.1](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/tag/v1.0.1) · [全バージョン](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases)
+
+共通の3点はモデル本体・テキストエンコーダー・VAEです。参照画像を使う新ワークフローには、表の **SnapRef** 3点も追加します。従来のワークフローには **Text or Image** のLoRAを使用します。配置先はComfyUIからの相対パスです。
+
+| Component / 種類 | Download | Destination / 配置先 |
+|---|---|---|
+| Diffusion model | [moss_image_sft_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/diffusion_models/moss_image_sft_int8_convrot.safetensors) | `models/diffusion_models/MOSS-Image/` |
+| Text encoder / CLIP | [qwen3.5_9b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_int8_convrot.safetensors) | `models/text_encoders/` |
+| VAE | [full_encoder_small_decoder.safetensors](https://huggingface.co/black-forest-labs/FLUX.2-small-decoder/resolve/main/full_encoder_small_decoder.safetensors) | `models/vae/` |
+| Text or Image · LoRA | [lora_latest.safetensors](https://huggingface.co/lodestones/MOSS-Image-SFT-8-steps-dmd/resolve/main/lora_latest.safetensors) | `models/loras/moss_image/` |
+| SnapRef · LoRA | [8-steps-dmd2-lora.safetensors](https://huggingface.co/lodestones/Kromoss/resolve/main/8-steps-dmd2-lora.safetensors) | `models/loras/moss_image/` |
+| SnapRef · Adapter | [snapref_moss_v1_pre1.safetensors](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-PRE1/resolve/main/snapref_moss_v1_pre1.safetensors) | `models/snapref_moss/` |
+| SnapRef · Custom node | [ComfyUI-SnapRef-Moss](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-PRE1/tree/main/comfyui/ComfyUI-SnapRef-Moss) | `custom_nodes/ComfyUI-SnapRef-Moss/` |
+
+ComfyUIを再起動してブラウザーを再読み込みし、JSONを開きます。メイン画面の **SnapRef Moss (Advanced) → adapter** で重みを選択します。参照画像だけで試すには **Load Image** で画像を選び、SnapRefをオン、エンハンサーをオフ、Character Profileを空欄にして実行します。
 
 テキストの説明、またはMOSSのテキストエンコーダーで文章化した画像から、キャラクター設定シートを生成するComfyUIノードです。[H3版](https://github.com/ukr8b3g-cmyk/H3-Character-Sheet-Designer)と[Qwen-Image 2.1版](https://github.com/ukr8b3g-cmyk/Qwen-Image-2.1-Character-Sheet-Designer)を基に、図付きビュー選択、部位別プロンプト、スタイル、最大**13ビュー**のAuto／Manual配置に対応します。
 
-## 重要：画像は文章に変換してから生成します
+## v2.0 のワークフロー
 
-**このワークフローはテキストからの画像生成です。H3版・Qwen版と異なり、入力画像をMOSSの生成用リファレンス画像として直接渡しません。**
+**参照画像から生成** — [SnapRefワークフロー](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.0/MOSS-SnapRef-Character-Sheet.json)を開き、Load Imageでキャラクター画像を選びます。「SnapRef ON / OFF」で画像参照を切り替え、Designerで最大13ビューを選んで生成します。出力はComfyUI標準の **Save Image（PNG）** です。
 
-- **テキスト入力：** Character Profileへ人物と衣装の説明を入力します。基本となる入力方法です。
-- **画像入力：** `enable_prompt_enhancer`を有効にします。既存のMOSSテキストエンコーダーで画像を解析し、その説明文から新しいシートを生成します。
+1. 上表の共通モデルに加え、[SnapRef Mossカスタムノード](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-PRE1/tree/main/comfyui/ComfyUI-SnapRef-Moss)のフォルダーを中身ごと `ComfyUI/custom_nodes/ComfyUI-SnapRef-Moss/` に配置します。
+2. [MOSS用PRE1の重み](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-PRE1/blob/main/snapref_moss_v1_pre1.safetensors)を `ComfyUI/models/snapref_moss/` に置き、ComfyUIを再起動します。
+3. **SnapRefオン・画像の文章化オフ** で **Character Profile** を空欄にすると、参照画像だけで人物と衣装を指定できます。トリガー語は不要です。向きと配置はDesignerが指定します。服を変更したいときだけ新しい衣装を書きます。
+4. **SnapRefオフ** では、人物を指定したい場合にCharacter Profileを入力するか、画像の文章化をオンにします。両方オフで空欄なら、ビューと配置の指示だけで生成します。以前保存したワークフローでは、Character Profileに残っているサンプル衣装を消してください。
+5. 両方オンにすると、プロンプトエンハンサーが同じ参照画像から見える特徴を文章化し、その文章がCharacter Profileに代わって使われます。SnapRefも同じ画像を参照します。画像だけを使う場合はエンハンサーをオフにしてCharacter Profileを空欄にします。
 
-**入力画像 → エンコーダーで解析 → 説明文 → MOSSで新規T2I生成**
+標準ビューは外から見える姿と画面上の向きを指定します。解剖図を作りたい場合は、その指示をご自身のプロンプトに記入できます。画像参照と外観指定を両方オフにすると、ビューごとに別の人物になる場合があります。
 
-元画像の画素やキャラクターの完全保持は保証しません。顔、衣装、色、装飾、文字、見えていない背面などは変わる場合があります。直接の画像編集や、生成時に元画像を直接参照する方式ではありません。上記の**1つのワークフロー**でテキスト／画像を切り替えられます。複数のテンプレートから選ぶ必要はありません。
+**文章から生成** — [従来のワークフロー](examples/MOSS-Image%20Character%20Sheet%20Designer%20-%20Text%20or%20Image.json)は引き続き使えます。外見を入力するか、MOSSのテキストエンコーダーで画像を説明文に変換します。こちらはSnapRefの追加導入が不要です。
 
 Character Profileには**1人のキャラクターの外見だけ**を入力してください。顔・髪・体格・衣装・装飾を中心とし、背景・風景・無関係な物・別人物は入れないでください。
 
@@ -25,27 +46,19 @@ Settingsの次にある **Prompts** タブから、13ビューそれぞれのMOS
 
 編集はワークフロー内にノードごとに保存し、再読込で復元します。特徴整理後も保持し、Layout JSON／Caption両形式に適用します。**Part promptsは外見の補足を追加**し、**Promptsはビューの基本指示を置換**する機能です。設定プレビューは外部入力やTE整理後の最終生成文を表示するものではありません。
 
-既存ワークフロー、ノードID・表示名（**v1.0**を含む）、入出力、モデル・サンプラー設定は維持しています。未編集の既存ワークフローは標準文のまま動きます。製品版は **1.0.1**、内部プロンプト契約の **moss-sheet-1.4.1** は別の番号です。[CHANGELOG](CHANGELOG.md)も参照してください。
+既存ワークフロー、ノードID・表示名（**v1.0**を含む）、入出力、モデル・サンプラー設定は維持しています。未編集の既存ワークフローは標準文のまま動きます。当時の製品版は **1.0.1**、内部プロンプト契約の **moss-sheet-1.4.1** は別の番号です。[CHANGELOG](CHANGELOG.md)も参照してください。
 
 ## 導入と必要モデル
 
 1. MOSS-Image・標準サブグラフ対応の[ComfyUI](https://github.com/Comfy-Org/ComfyUI)を用意します。確認環境はComfyUI 0.43.0 / frontend 1.57.4です。
 2. ZIPを展開するかcloneし、`ComfyUI/custom_nodes/MOSS-Image-Character-Sheet-Designer`へ配置します。独自の追加Pythonパッケージはありません。
-3. 下記4ファイルを配置します。配置が異なる場合はローダーの選択を合わせてください。重みは同梱・自動ダウンロードしません。
+3. 冒頭の表で使用するワークフローに対応するファイルを配置します。配置が異なる場合はローダーの選択を合わせてください。重みは同梱・自動ダウンロードしません。
 4. ComfyUIを通常の方法で再起動し、ブラウザーを再読み込みします。
 5. [Text or Imageテンプレート](examples/MOSS-Image%20Character%20Sheet%20Designer%20-%20Text%20or%20Image.json)を開きます。
 
-| Component / 種類 | Download | Destination / 配置先 |
-|---|---|---|
-| Diffusion model | [moss_image_sft_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/diffusion_models/moss_image_sft_int8_convrot.safetensors) | `models/diffusion_models/MOSS-Image/` |
-| Text encoder / CLIP | [qwen3.5_9b_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_int8_convrot.safetensors) | `models/text_encoders/` |
-| VAE | [full_encoder_small_decoder.safetensors](https://huggingface.co/black-forest-labs/FLUX.2-small-decoder/resolve/main/full_encoder_small_decoder.safetensors) | `models/vae/` |
-| 8-step LoRA | [lora_latest.safetensors](https://huggingface.co/lodestones/MOSS-Image-SFT-8-steps-dmd/resolve/main/lora_latest.safetensors) | `models/loras/moss_image/` |
+Load CLIPのtypeは **`moss_image`**。確認済みTEの画像理解機能を共有するため、別のCLIP Visionは不要です。両ワークフローのLoRA強度は初期値 **0.8** です。[OpenMOSS公式](https://github.com/OpenMOSS/MOSS-Image)も参照してください。
 
-
-Load CLIPのtypeは **`moss_image`**。確認済みTEの画像理解機能を共有するため、別のCLIP Visionは不要です。LoRA強度 **0.7** は[作者の案内](https://huggingface.co/lodestones/MOSS-Image-SFT-8-steps-dmd)に基づきます。[OpenMOSS公式](https://github.com/OpenMOSS/MOSS-Image)も参照してください。
-
-ノードは`MOSS-Image/Character Sheet`の **MOSS-Image Character Sheet Designer v1.0**です。Generate Text、Switch、Seedなど、他のテンプレート内ノードはComfyUI標準です。不足する場合はComfyUIを更新してください。
+ノードは`MOSS-Image/Character Sheet`の **MOSS-Image Character Sheet Designer v2.0**です。Generate Text、Switch、SeedはComfyUI標準です。不足する場合はComfyUIを更新してください。
 
 ## テキスト／画像の使い方
 
@@ -74,7 +87,7 @@ Load CLIPのtypeは **`moss_image`**。確認済みTEの画像理解機能を共
 
 UI言語はComfyUIの設定に従います。設定はノードごとに保存し再読込で復元します。不正なJSONを勝手に置き換えることはありません。
 
-- 入力`prompt`: 外部STRING必須。Designer内部に重複した文章欄はありません。
+- 入力`prompt`: 外部STRING（任意）。Designer内部に重複した文章欄はありません。
 - `state_json`: UIが管理する保存データ。
 - 出力`prompt`: 単一ビューのcaption、または複数ビュー用MOSS Layout JSON。
 - 出力`width` / `height`: EmptyFlux2LatentImageへ渡すINT。
@@ -94,9 +107,7 @@ Settingsは保存JSONの復旧欄です。Promptsでは基本文と設定プレ�
 - 横顔・斜め・頭の枚数・全13面の向きは完全には安定していません。密度が高く細部が小さい場合は4 MPか、ビューを減らしてください。
 - 服だけの生成は複数被写体・seedで改善しましたが、首や身体の一部、形状誤り、衣装変更が残る場合があります。Wornモードはありません。
 - 画像入力は説明文を経由するため、細部・文字・見えない面の正確な再現は保証しません。
-- `E_PROMPT_EMPTY`: 空でないSTRINGを接続するか、画像を選択して画像側へ切替。
-- `E_ANALYSIS_ENCODER`: 1つのMOSS CLIPTextEncodeへ直接接続し、CLIPのtypeを確認。
-- 特徴JSONが不正な場合は明示的に失敗します。自動的に修正文を重ねる再試行はありません。
+- 自動抽出した特徴が読み取れないときは、その旨をステータスに記録し、元の説明とビュー指示で生成を続けます。
 - Load Imageの初期ファイル名は仮置きです。画像モードでは自分の画像を選択してください。
 - 旧人物・衣装データは互換保持しますが、生成は接続したpromptを使用。旧clothing_modeは正規化で除去。旧negative出力の接続は外部negative欄へ移してください。接続済みリンクは勝手に削除しません。
 

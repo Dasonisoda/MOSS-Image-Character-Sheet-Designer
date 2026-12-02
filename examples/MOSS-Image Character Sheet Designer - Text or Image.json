@@ -1,8 +1,8 @@
 {
   "id": "fd6e511d-6c24-4936-9501-8213638977e1",
   "revision": 0,
-  "last_node_id": 22,
-  "last_link_id": 39,
+  "last_node_id": 28,
+  "last_link_id": 61,
   "nodes": [
     {
       "id": 1,
@@ -63,12 +63,12 @@
       "id": 4,
       "type": "SaveAnimatedWEBP",
       "pos": [
-        780,
-        50
+        800,
+        70
       ],
       "size": [
         890,
-        500
+        480
       ],
       "flags": {},
       "order": 4,
@@ -191,12 +191,12 @@
       "id": 18,
       "type": "236f251d-5856-4b03-968e-3654e153075f",
       "pos": [
-        780,
+        800,
         -410
       ],
       "size": [
-        480,
-        400
+        510,
+        408
       ],
       "flags": {},
       "order": 5,
@@ -221,9 +221,6 @@
         {
           "name": "text",
           "type": "STRING",
-          "widget": {
-            "name": "text"
-          },
           "link": 25
         },
         {
@@ -285,7 +282,6 @@
       "widgets_values": [
         896,
         1184,
-        "",
         487888759362419,
         8,
         2,
@@ -300,7 +296,6 @@
       "widgets_values_named": {
         "width": 896,
         "height": 1184,
-        "text": "",
         "seed": 487888759362419,
         "steps": 8,
         "cfg": 2,
@@ -317,8 +312,8 @@
       "id": 22,
       "type": "SeedNode",
       "pos": [
-        1280,
-        -400
+        1360,
+        -410
       ],
       "size": [
         270,
@@ -426,8 +421,8 @@
         "version": 1,
         "state": {
           "lastGroupId": 2,
-          "lastNodeId": 22,
-          "lastLinkId": 39,
+          "lastNodeId": 28,
+          "lastLinkId": 61,
           "lastRerouteId": 0
         },
         "revision": 0,
@@ -436,10 +431,10 @@
         "inputNode": {
           "id": -10,
           "bounding": [
-            -1838,
-            201,
-            128,
-            168
+            -1910,
+            150,
+            160,
+            364
           ]
         },
         "outputNode": {
@@ -461,8 +456,8 @@
             ],
             "localized_name": "width",
             "pos": [
-              -1734,
-              265
+              -1770,
+              195
             ]
           },
           {
@@ -474,8 +469,8 @@
             ],
             "localized_name": "height",
             "pos": [
-              -1734,
-              285
+              -1770,
+              215
             ]
           },
           {
@@ -487,8 +482,8 @@
             ],
             "localized_name": "text",
             "pos": [
-              -1734,
-              305
+              -1770,
+              235
             ]
           },
           {
@@ -499,8 +494,8 @@
               29
             ],
             "pos": [
-              -1734,
-              325
+              -1770,
+              255
             ]
           },
           {
@@ -511,8 +506,8 @@
               35
             ],
             "pos": [
-              0,
-              0
+              -1770,
+              275
             ]
           },
           {
@@ -523,8 +518,8 @@
               36
             ],
             "pos": [
-              0,
-              0
+              -1770,
+              295
             ]
           },
           {
@@ -535,8 +530,8 @@
               37
             ],
             "pos": [
-              0,
-              0
+              -1770,
+              315
             ]
           },
           {
@@ -547,8 +542,8 @@
               38
             ],
             "pos": [
-              0,
-              0
+              -1770,
+              335
             ]
           },
           {
@@ -559,8 +554,8 @@
               33
             ],
             "pos": [
-              0,
-              0
+              -1770,
+              355
             ]
           },
           {
@@ -571,8 +566,8 @@
               30
             ],
             "pos": [
-              0,
-              0
+              -1770,
+              375
             ]
           },
           {
@@ -583,8 +578,8 @@
               34
             ],
             "pos": [
-              0,
-              0
+              -1770,
+              395
             ]
           },
           {
@@ -595,8 +590,8 @@
               32
             ],
             "pos": [
-              0,
-              0
+              -1770,
+              415
             ]
           },
           {
@@ -607,8 +602,8 @@
               31
             ],
             "pos": [
-              0,
-              0
+              -1770,
+              435
             ]
           },
           {
@@ -620,8 +615,8 @@
             ],
             "localized_name": "image",
             "pos": [
-              -1734,
-              225
+              -1770,
+              455
             ]
           },
           {
@@ -634,8 +629,8 @@
             "localized_name": "on_false",
             "shape": 7,
             "pos": [
-              -1734,
-              245
+              -1770,
+              475
             ]
           }
         ],
@@ -801,10 +796,10 @@
               "Node name for S&R": "PrimitiveStringMultiline"
             },
             "widgets_values": [
-              "Describe the main subject's visible design in one compact English paragraph: type, proportions and materials, head, clothing silhouette and colors, accessories, hands, footwear and rendering style. Distinguish anatomy or structural body parts from removable garments and accessories. Merge repeated reference views into one description. Apply requested design changes and otherwise preserve observed details. Omit pose, expression, background, framing and sheet layout. Do not invent hidden details or lettering."
+              "Describe the main subject's visible design in one compact English paragraph: type, proportions and materials, head, clothing silhouette and colors, accessories, hands, footwear and rendering style. Describe clothing and accessories separately from the wearer. Merge repeated reference views into one description. Apply requested design changes and otherwise preserve observed details. Omit pose, expression, background, framing and sheet layout. Do not invent hidden details or lettering."
             ],
             "widgets_values_named": {
-              "value": "Describe the main subject's visible design in one compact English paragraph: type, proportions and materials, head, clothing silhouette and colors, accessories, hands, footwear and rendering style. Distinguish anatomy or structural body parts from removable garments and accessories. Merge repeated reference views into one description. Apply requested design changes and otherwise preserve observed details. Omit pose, expression, background, framing and sheet layout. Do not invent hidden details or lettering."
+              "value": "Describe the main subject's visible design in one compact English paragraph: type, proportions and materials, head, clothing silhouette and colors, accessories, hands, footwear and rendering style. Describe clothing and accessories separately from the wearer. Merge repeated reference views into one description. Apply requested design changes and otherwise preserve observed details. Omit pose, expression, background, framing and sheet layout. Do not invent hidden details or lettering."
             }
           },
           {
@@ -1208,10 +1203,10 @@
               "Node name for S&R": "CLIPTextEncode"
             },
             "widgets_values": [
-              "worst quality, low quality, lowres, bad anatomy, bad feet, bad hands, jpeg artifacts, patreon logo, patreon username, web address, censored, mosaic censoring,"
+              "worst quality, low quality, lowres, bad feet, bad hands, jpeg artifacts, patreon logo, patreon username, web address, censored, mosaic censoring,"
             ],
             "widgets_values_named": {
-              "text": "worst quality, low quality, lowres, bad anatomy, bad feet, bad hands, jpeg artifacts, patreon logo, patreon username, web address, censored, mosaic censoring,"
+              "text": "worst quality, low quality, lowres, bad feet, bad hands, jpeg artifacts, patreon logo, patreon username, web address, censored, mosaic censoring,"
             }
           },
           {
@@ -1242,7 +1237,7 @@
                 "widget": {
                   "name": "text"
                 },
-                "link": 11
+                "link": 61
               }
             ],
             "outputs": [
@@ -1273,7 +1268,7 @@
             "type": "VAEDecode",
             "pos": [
               1410,
-              130
+              210
             ],
             "size": [
               180,
@@ -1431,6 +1426,41 @@
               "scheduler": "simple",
               "denoise": 1
             }
+          },
+          {
+            "id": 28,
+            "type": "Reroute",
+            "pos": [
+              620,
+              -290
+            ],
+            "size": [
+              75,
+              26
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "",
+                "type": "*",
+                "link": 11
+              }
+            ],
+            "outputs": [
+              {
+                "name": "",
+                "type": "STRING",
+                "links": [
+                  61
+                ]
+              }
+            ],
+            "properties": {
+              "showOutputText": false,
+              "horizontal": false
+            }
           }
         ],
         "groups": [],
@@ -1551,8 +1581,8 @@
             "id": 11,
             "origin_id": -10,
             "origin_slot": 2,
-            "target_id": 6,
-            "target_slot": 1,
+            "target_id": 28,
+            "target_slot": 0,
             "type": "STRING"
           },
           {
@@ -1674,6 +1704,14 @@
             "target_id": 16,
             "target_slot": 4,
             "type": "STRING"
+          },
+          {
+            "id": 61,
+            "origin_id": 28,
+            "origin_slot": 0,
+            "target_id": 6,
+            "target_slot": 1,
+            "type": "STRING"
           }
         ],
         "extra": {}
@@ -1700,7 +1738,7 @@
   },
   "version": 0.4,
   "seed_widgets": {
-    "18": 3,
+    "18": 2,
     "22": 0
   }
 }

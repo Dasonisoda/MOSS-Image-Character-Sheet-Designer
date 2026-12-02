@@ -56,9 +56,9 @@ def enum(value, values, path):
     return value
 
 def validate_prompt(value):
-    if not isinstance(value,str) or not nonblank(value):
-        fail('E_PROMPT_EMPTY','prompt','prompt入力に人物・衣装の説明を接続してください。 / Connect a nonempty prompt.')
-    return text(value,PROMPT_MAX_UTF16_UNITS,'prompt')
+    value = text('' if value is None else value, PROMPT_MAX_UTF16_UNITS, 'prompt')
+    return value if nonblank(value) else ''
+
 
 def parse_state(raw, runtime_max_resolution=16384):
     if type(raw) is not str:
