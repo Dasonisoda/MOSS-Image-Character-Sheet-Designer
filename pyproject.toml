@@ -1,6 +1,6 @@
 [project]
 name = "moss-image-character-sheet-designer"
-version = "2.0.0"
+version = "2.0.1"
 description = "MOSS-Image character reference sheets with editable view prompts and text or image-to-description input for ComfyUI"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }

@@ -1,4 +1,4 @@
-__version__ = '2.0.0'
+__version__ = '2.0.1'
 from .moss_image_character_sheet.node import MOSSImageCharacterSheetDesigner, MOSSComposeScopedSheet
 from .moss_image_character_sheet.preview import register_preview
 from .moss_image_character_sheet.panel_conditioning import MOSSImageSheetPanelConditioning

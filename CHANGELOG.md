@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.0.1
+
+- Correct which cheek is visible in both 45-degree portrait prompts and align view help with the selected screen direction.
+
 ## v2.0.0
 
 ### Downloads and setup / 導入

@@ -1,10 +1,10 @@
-# MOSS-Image Character Sheet Designer v2.0.0
+# MOSS-Image Character Sheet Designer v2.0.1
 
 [English](README.md)
 
 ## v2.0 の導入とダウンロード
 
-[SnapRefワークフロー（JSON）](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.0/MOSS-SnapRef-Character-Sheet.json) · [本体ZIP](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.0/MOSS-Image-Character-Sheet-Designer-v2.0.0.zip) · [旧版 v1.0.1](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/tag/v1.0.1) · [全バージョン](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases)
+[SnapRefワークフロー（JSON）](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.1/MOSS-SnapRef-Character-Sheet.json) · [本体ZIP](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.1/MOSS-Image-Character-Sheet-Designer-v2.0.1.zip) · [旧版 v2.0.0](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/tag/v2.0.0) · [全バージョン](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases)
 
 共通の3点はモデル本体・テキストエンコーダー・VAEです。参照画像を使う新ワークフローには、表の **SnapRef** 3点も追加します。従来のワークフローには **Text or Image** のLoRAを使用します。配置先はComfyUIからの相対パスです。
 
@@ -24,7 +24,7 @@ ComfyUIを再起動してブラウザーを再読み込みし、JSONを開きま
 
 ## v2.0 のワークフロー
 
-**参照画像から生成** — [SnapRefワークフロー](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.0/MOSS-SnapRef-Character-Sheet.json)を開き、Load Imageでキャラクター画像を選びます。「SnapRef ON / OFF」で画像参照を切り替え、Designerで最大13ビューを選んで生成します。出力はComfyUI標準の **Save Image（PNG）** です。
+**参照画像から生成** — [SnapRefワークフロー](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.1/MOSS-SnapRef-Character-Sheet.json)を開き、Load Imageでキャラクター画像を選びます。「SnapRef ON / OFF」で画像参照を切り替え、Designerで最大13ビューを選んで生成します。出力はComfyUI標準の **Save Image（PNG）** です。
 
 1. 上表の共通モデルに加え、[SnapRef Mossカスタムノード](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-PRE1/tree/main/comfyui/ComfyUI-SnapRef-Moss)のフォルダーを中身ごと `ComfyUI/custom_nodes/ComfyUI-SnapRef-Moss/` に配置します。
 2. [MOSS用PRE1の重み](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-PRE1/blob/main/snapref_moss_v1_pre1.safetensors)を `ComfyUI/models/snapref_moss/` に置き、ComfyUIを再起動します。

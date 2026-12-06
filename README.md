@@ -1,10 +1,10 @@
-# MOSS-Image Character Sheet Designer v2.0.0
+# MOSS-Image Character Sheet Designer v2.0.1
 
 [日本語](README.ja.md)
 
 ## v2.0 downloads and setup
 
-[SnapRef workflow (JSON)](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.0/MOSS-SnapRef-Character-Sheet.json) · [Designer ZIP](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.0/MOSS-Image-Character-Sheet-Designer-v2.0.0.zip) · [Previous version v1.0.1](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/tag/v1.0.1) · [All versions](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases)
+[SnapRef workflow (JSON)](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.1/MOSS-SnapRef-Character-Sheet.json) · [Designer ZIP](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.1/MOSS-Image-Character-Sheet-Designer-v2.0.1.zip) · [Previous version v2.0.0](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/tag/v2.0.0) · [All versions](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases)
 
 Both workflows use the diffusion model, text encoder and VAE. For the new reference workflow, add the three **SnapRef** entries. For the original workflow, use the **Text or Image** LoRA. Paths are relative to ComfyUI.
 
@@ -24,7 +24,7 @@ Create character reference sheets from a text description or an image described 
 
 ## Workflows in v2.0
 
-**Generate with a visual reference.** Open the [SnapRef workflow](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.0/MOSS-SnapRef-Character-Sheet.json), choose a character image in Load Image, and use **SnapRef ON / OFF** to switch visual conditioning. Select up to 13 views in the Designer and run the workflow. The standard ComfyUI **Save Image** node writes the sheet as PNG.
+**Generate with a visual reference.** Open the [SnapRef workflow](https://github.com/ukr8b3g-cmyk/MOSS-Image-Character-Sheet-Designer/releases/download/v2.0.1/MOSS-SnapRef-Character-Sheet.json), choose a character image in Load Image, and use **SnapRef ON / OFF** to switch visual conditioning. Select up to 13 views in the Designer and run the workflow. The standard ComfyUI **Save Image** node writes the sheet as PNG.
 
 1. In addition to the shared MOSS models above, place the entire [SnapRef Moss custom node folder](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-PRE1/tree/main/comfyui/ComfyUI-SnapRef-Moss) in `ComfyUI/custom_nodes/ComfyUI-SnapRef-Moss/`.
 2. Place the [MOSS PRE1 adapter](https://huggingface.co/0ppxnhximxr/SnapRef-Moss-PRE1/blob/main/snapref_moss_v1_pre1.safetensors) in `ComfyUI/models/snapref_moss/` and restart ComfyUI.
