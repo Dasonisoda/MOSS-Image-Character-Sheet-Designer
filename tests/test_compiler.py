@@ -295,6 +295,17 @@ class CompilerTests(unittest.TestCase):
         state['character']['identity']='Requested anatomical drawing.'
         self.assertIn(state['character']['identity'],preview(compact(state))['prompt'])
 
+    def test_three_quarter_caption_matches_visible_cheek(self):
+        for view, side in (('face_3q_left', 'right'), ('face_3q_right', 'left')):
+            for fmt in ('layout_json', 'caption'):
+                with self.subTest(view=view, format=fmt):
+                    state = copy.deepcopy(DEFAULT)
+                    state.update(views=[view], prompt_format=fmt)
+                    result = preview(compact(state))
+                    caption = result['layout_draft']['items'][0]['caption']
+                    self.assertIn(f'toward image-{side}', caption)
+                    self.assertIn(f"the character's {side} cheek", caption)
+
     def test_prompt_fixtures(self):
         for name in ('five_view','single_view'):
             with self.subTest(name=name):
